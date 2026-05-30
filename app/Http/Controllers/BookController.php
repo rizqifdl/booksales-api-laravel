@@ -7,10 +7,66 @@ use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    public function index() {
-        $data = new Book();
-        $books = $data->getBooks();
+    public function index()
+    {
+        return response()->json(Book::all(), 200);
+    }
 
-        return view('books', ['books' => $books]);
+    public function show($id)
+    {
+        $book = Book::find($id);
+
+        if (!$book) {
+            return response()->json([
+                'message' => 'Book not found'
+            ], 404);
+        }
+
+        return response()->json($book, 200);
+    }
+
+    public function store(Request $request)
+    {
+        $book = Book::create($request->all());
+
+        return response()->json([
+            'message' => 'Book created successfully',
+            'data' => $book
+        ], 201);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $book = Book::find($id);
+
+        if (!$book) {
+            return response()->json([
+                'message' => 'Book not found'
+            ], 404);
+        }
+
+        $book->update($request->all());
+
+        return response()->json([
+            'message' => 'Book updated successfully',
+            'data' => $book
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $book = Book::find($id);
+
+        if (!$book) {
+            return response()->json([
+                'message' => 'Book not found'
+            ], 404);
+        }
+
+        $book->delete();
+
+        return response()->json([
+            'message' => 'Book deleted successfully'
+        ]);
     }
 }
